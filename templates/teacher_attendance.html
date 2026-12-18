@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-calendar-check me-2 text-success"></i>Mark Attendance
+            </h2>
+            <p class="text-muted mb-0">Select class and date to mark attendance</p>
+        </div>
+    </div>
+
+    <!-- Selection Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-funnel me-2"></i>Select Criteria
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('teacher_attendance') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="class_id" class="form-label">Class <span class="text-danger">*</span></label>
+                                <select class="form-select" id="class_id" name="class_id" required>
+                                    <option value="">Select Class</option>
+                                    {% for class in classes %}
+                                    <option value="{{ class.id }}">{{ class.class_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="section_id" class="form-label">Section</label>
+                                <select class="form-select" id="section_id" name="section_id" disabled>
+                                    <option value="">Select Section</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="date" name="date" 
+                                       value="{{ now().strftime('%Y-%m-%d') }}" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="bi bi-search me-2"></i>Load Students
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load sections when class is selected
+    document.getElementById('class_id').addEventListener('change', function() {
+        const classId = this.value;
+        const sectionSelect = document.getElementById('section_id');
+        
+        if (classId) {
+            fetch('/api/get-sections/' + classId)
+                .then(response => response.json())
+                .then(data => {
+                    sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                    data.forEach(section => {
+                        sectionSelect.innerHTML += `<option value="${section.id}">${section.name}</option>`;
+                    });
+                    sectionSelect.disabled = false;
+                });
+        } else {
+            sectionSelect.innerHTML = '<option value="">Select Section</option>';
+            sectionSelect.disabled = true;
+        }
+    });
+
+    // Set max date to today
+    document.getElementById('date').max = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

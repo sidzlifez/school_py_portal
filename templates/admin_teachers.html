@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Teachers - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-person-workspace me-2 text-success"></i>Manage Teachers
+            </h2>
+            <p class="text-muted mb-0">View, add, edit, and delete teacher records</p>
+        </div>
+        <a href="{{ url_for('add_teacher') }}" class="btn btn-success">
+            <i class="bi bi-person-plus me-2"></i>Add New Teacher
+        </a>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin_teachers') }}" class="row g-3">
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="search" 
+                               placeholder="Search by name, subject, or email..."
+                               value="{{ search }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-success w-100">
+                        <i class="bi bi-funnel me-2"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teachers Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Teacher</th>
+                            <th>Subject</th>
+                            <th>Contact</th>
+                            <th>Qualification</th>
+                            <th>Joining Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in teachers.items %}
+                        <tr>
+                            <td>{{ loop.index + (teachers.page - 1) * 20 }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-success text-white me-3">
+                                        {{ teacher.full_name[0] }}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ teacher.full_name }}</h6>
+                                        <small class="text-muted">{{ teacher.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if teacher.subject %}
+                                    <span class="badge bg-info">{{ teacher.subject }}</span>
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if teacher.phone %}
+                                    <small><i class="bi bi-telephone me-1"></i>{{ teacher.phone }}</small>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if teacher.qualification %}
+                                    <small>{{ teacher.qualification }}</small>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if teacher.joining_date %}
+                                    <small>{{ teacher.joining_date.strftime('%b %d, %Y') }}</small>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a href="{{ url_for('edit_teacher', id=teacher.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-danger" 
+                                            title="Delete"
+                                            onclick="confirmDelete({{ teacher.id }}, '{{ teacher.full_name }}')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                                <h5 class="text-muted">No teachers found</h5>
+                                <p class="text-muted">Try adjusting your search criteria</p>
+                                <a href="{{ url_for('add_teacher') }}" class="btn btn-success">
+                                    <i class="bi bi-person-plus me-2"></i>Add First Teacher
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        {% if teachers.pages > 1 %}
+        <div class="card-footer">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if teachers.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_teachers', page=teachers.prev_num, search=search) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in teachers.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                        {% if page_num %}
+                            {% if page_num == teachers.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin_teachers', page=page_num, search=search) }}">{{ page_num }}</a>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if teachers.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_teachers', page=teachers.next_num, search=search) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete teacher <strong id="deleteTeacherName"></strong>?</p>
+                <p class="text-muted small mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" action="">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function confirmDelete(teacherId, teacherName) {
+        document.getElementById('deleteTeacherName').textContent = teacherName;
+        document.getElementById('deleteForm').action = '/admin/teacher/delete/' + teacherId;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+</script>
+{% endblock %}

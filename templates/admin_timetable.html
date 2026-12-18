@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Manage Timetable</h3>
+  </div>
+
+  <form method="POST" action="{{ url_for('add_timetable') }}" class="row g-2 my-3">
+    <div class="col-md-2">
+      <select name="class_id" class="form-select" required>
+        <option value="">Class</option>
+        {% for c in classes %}
+        <option value="{{ c.id }}">{{ c.class_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="section_id" class="form-select" required>
+        <option value="">Section</option>
+        {% for s in sections %}
+        <option value="{{ s.id }}">{{ s.class_info.class_name if s.class_info else '' }} - {{ s.section_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="subject_id" class="form-select" required>
+        <option value="">Subject</option>
+        {% for sub in subjects %}
+        <option value="{{ sub.id }}">{{ sub.subject_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="teacher_id" class="form-select" required>
+        <option value="">Teacher</option>
+        {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="day_of_week" class="form-select" required>
+        {% for d in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] %}
+        <option value="{{ d }}">{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="text" name="room_number" class="form-control" placeholder="Room">
+    </div>
+    <div class="col-md-3">
+      <input type="time" name="start_time" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <input type="time" name="end_time" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary w-100">Add Slot</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Day</th>
+          <th>Time</th>
+          <th>Class / Section</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Room</th>
+          <th style="width: 100px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td>{{ e.day_of_week }}</td>
+          <td>{{ e.start_time.strftime('%H:%M') }} - {{ e.end_time.strftime('%H:%M') }}</td>
+          <td>{{ e.class_info.class_name if e.class_info else '-' }} ({{ e.section_info.section_name if e.section_info else '-' }})</td>
+          <td>{{ e.subject.subject_name if e.subject else '-' }}</td>
+          <td>{{ e.teacher.full_name if e.teacher else '-' }}</td>
+          <td>{{ e.room_number or '-' }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_timetable', id=e.id) }}" onsubmit="return confirm('Delete this timetable slot?');">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted">No timetable slots added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-calendar-check me-2 text-success"></i>Mark Attendance
+            </h2>
+            <p class="text-muted mb-0">Date: <strong>{{ attendance_date }}</strong></p>
+        </div>
+        <a href="{{ url_for('teacher_attendance') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+    </div>
+
+    <!-- Attendance Form -->
+    <form method="POST" action="{{ url_for('save_attendance') }}">
+        <input type="hidden" name="class_id" value="{{ class_id }}">
+        <input type="hidden" name="section_id" value="{{ section_id }}">
+        <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+        
+        <div class="card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-people me-2"></i>Student List
+                </h5>
+                <div>
+                    <button type="button" class="btn btn-sm btn-light me-2" onclick="markAll('present')">
+                        <i class="bi bi-check-all me-1"></i>All Present
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light" onclick="markAll('absent')">
+                        <i class="bi bi-x-lg me-1"></i>All Absent
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-2">
+                                            {{ student.full_name[0] }}
+                                        </div>
+                                        {{ student.full_name }}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group attendance-buttons" role="group">
+                                        <input type="radio" class="btn-check" name="status_{{ student.id }}" 
+                                               id="present_{{ student.id }}" value="present" autocomplete="off"
+                                               {% if existing_attendance.get(student.id) == 'present' %}checked{% endif %}>
+                                        <label class="btn btn-outline-success" for="present_{{ student.id }}">
+                                            <i class="bi bi-check-lg"></i> Present
+                                        </label>
+                                        
+                                        <input type="radio" class="btn-check" name="status_{{ student.id }}" 
+                                               id="absent_{{ student.id }}" value="absent" autocomplete="off"
+                                               {% if existing_attendance.get(student.id) == 'absent' %}checked{% endif %}>
+                                        <label class="btn btn-outline-danger" for="absent_{{ student.id }}">
+                                            <i class="bi bi-x-lg"></i> Absent
+                                        </label>
+                                        
+                                        <input type="radio" class="btn-check" name="status_{{ student.id }}" 
+                                               id="late_{{ student.id }}" value="late" autocomplete="off"
+                                               {% if existing_attendance.get(student.id) == 'late' %}checked{% endif %}>
+                                        <label class="btn btn-outline-warning" for="late_{{ student.id }}">
+                                            <i class="bi bi-clock"></i> Late
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                                    <h5 class="text-muted">No students found</h5>
+                                    <p class="text-muted">There are no students in this class/section</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if students %}
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('teacher_attendance') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save me-2"></i>Save Attendance
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function markAll(status) {
+        const radios = document.querySelectorAll('input[type="radio"][value="' + status + '"]');
+        radios.forEach(radio => {
+            radio.checked = true;
+        });
+    }
+</script>
+{% endblock %}

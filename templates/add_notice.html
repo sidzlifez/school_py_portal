@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Post Notice - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-megaphone me-2 text-warning"></i>Post New Notice
+            </h2>
+            <p class="text-muted mb-0">Create a new notice or announcement</p>
+        </div>
+        <a href="{{ url_for('admin_notices') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Notices
+        </a>
+    </div>
+
+    <!-- Notice Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>Notice Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_notice') }}" class="needs-validation" novalidate>
+                        <div class="row g-3">
+                            <!-- Title -->
+                            <div class="col-12">
+                                <label for="title" class="form-label">Notice Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                       placeholder="Enter notice title" required>
+                                <div class="invalid-feedback">Please enter a title for the notice.</div>
+                            </div>
+
+                            <!-- Category -->
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="general">General</option>
+                                    <option value="exam">Examination</option>
+                                    <option value="event">Event</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+
+                            <!-- Target Audience -->
+                            <div class="col-md-6">
+                                <label for="target_audience" class="form-label">Target Audience</label>
+                                <select class="form-select" id="target_audience" name="target_audience">
+                                    <option value="all">Everyone</option>
+                                    <option value="students">Students Only</option>
+                                    <option value="teachers">Teachers Only</option>
+                                </select>
+                            </div>
+
+                            <!-- Expiry Date -->
+                            <div class="col-md-6">
+                                <label for="expiry_date" class="form-label">Expiry Date (Optional)</label>
+                                <input type="date" class="form-control" id="expiry_date" name="expiry_date">
+                                <div class="form-text">Leave blank for notices that don't expire.</div>
+                            </div>
+
+                            <!-- Message -->
+                            <div class="col-12">
+                                <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="message" name="message" rows="8" 
+                                          placeholder="Enter the notice message..." required></textarea>
+                                <div class="invalid-feedback">Please enter the notice message.</div>
+                                <div class="form-text text-end">
+                                    <span id="charCount">0</span> characters
+                                </div>
+                            </div>
+
+                            <!-- Submit Buttons -->
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('admin_notices') }}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x-lg me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="bi bi-send me-2"></i>Post Notice
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form Validation
+    (function() {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+
+    // Character Count
+    document.getElementById('message').addEventListener('input', function() {
+        document.getElementById('charCount').textContent = this.value.length;
+    });
+
+    // Set minimum date for expiry to today
+    document.getElementById('expiry_date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

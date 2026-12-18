@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Marks - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-graph-up me-2 text-success"></i>Upload Marks
+            </h2>
+            <p class="text-muted mb-0">
+                Subject: <strong>{{ subject.subject_name }}</strong> | 
+                Exam: <strong>{{ exam_name }}</strong>
+            </p>
+        </div>
+        <a href="{{ url_for('teacher_marks') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+    </div>
+
+    <!-- Marks Form -->
+    <form method="POST" action="{{ url_for('save_marks') }}">
+        <input type="hidden" name="class_id" value="{{ class_id }}">
+        <input type="hidden" name="section_id" value="{{ section_id }}">
+        <input type="hidden" name="subject_id" value="{{ subject.id }}">
+        <input type="hidden" name="exam_name" value="{{ exam_name }}">
+        
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-people me-2"></i>Student Marks
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Marks Obtained</th>
+                                <th>Total Marks</th>
+                                <th>Current Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-2">
+                                            {{ student.full_name[0] }}
+                                        </div>
+                                        {{ student.full_name }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="number" 
+                                           class="form-control marks-input" 
+                                           name="marks_{{ student.id }}" 
+                                           value="{{ existing_marks.get(student.id).marks_obtained if existing_marks.get(student.id) else '' }}"
+                                           placeholder="Enter marks"
+                                           min="0"
+                                           max="{{ existing_marks.get(student.id).total_marks if existing_marks.get(student.id) else 100 }}"
+                                           step="0.01"
+                                           style="width: 120px;">
+                                </td>
+                                <td>
+                                    <input type="number" 
+                                           class="form-control total-marks-input" 
+                                           name="total_marks_{{ student.id }}" 
+                                           value="{{ existing_marks.get(student.id).total_marks if existing_marks.get(student.id) else 100 }}"
+                                           min="1"
+                                           max="1000"
+                                           style="width: 100px;">
+                                </td>
+                                <td>
+                                    {% if existing_marks.get(student.id) %}
+                                        <span class="badge bg-{{ 'success' if existing_marks.get(student.id).grade in ['A+', 'A', 'B+'] else 'warning' if existing_marks.get(student.id).grade in ['B', 'C'] else 'danger' }}">
+                                            {{ existing_marks.get(student.id).grade }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                                    <h5 class="text-muted">No students found</h5>
+                                    <p class="text-muted">There are no students in this class/section</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if students %}
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('teacher_marks') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save me-2"></i>Save Marks
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Validate marks input
+    document.querySelectorAll('.marks-input').forEach(input => {
+        input.addEventListener('input', function() {
+            const max = parseFloat(this.max) || 100;
+            const value = parseFloat(this.value);
+            if (value > max) {
+                this.value = max;
+            }
+            if (value < 0) {
+                this.value = 0;
+            }
+        });
+    });
+</script>
+{% endblock %}

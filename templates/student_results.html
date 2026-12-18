@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}My Results - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-graph-up me-2 text-primary"></i>My Results
+            </h2>
+            <p class="text-muted mb-0">View your academic performance</p>
+        </div>
+    </div>
+
+    <!-- Results by Exam -->
+    {% for exam_name, results in exams.items() %}
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-journal-text me-2"></i>{{ exam_name }}
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Marks Obtained</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td>{{ result.subject.subject_name }}</td>
+                            <td>{{ result.marks_obtained }}</td>
+                            <td>{{ result.total_marks }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                        <div class="progress-bar bg-{{ 'success' if result.grade in ['A+', 'A', 'B+'] else 'warning' if result.grade in ['B', 'C'] else 'danger' }}" 
+                                             role="progressbar" 
+                                             style="width: {{ (result.marks_obtained / result.total_marks * 100) }}%">
+                                        </div>
+                                    </div>
+                                    <small>{{ "%.1f"|format(result.marks_obtained / result.total_marks * 100) }}%</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if result.grade in ['A+', 'A', 'B+'] else 'warning' if result.grade in ['B', 'C'] else 'danger' }}">
+                                    {{ result.grade }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td class="fw-bold">Total</td>
+                            <td class="fw-bold">{{ results|sum(attribute='marks_obtained') }}</td>
+                            <td class="fw-bold">{{ results|sum(attribute='total_marks') }}</td>
+                            <td class="fw-bold">
+                                {{ "%.1f"|format(results|sum(attribute='marks_obtained') / results|sum(attribute='total_marks') * 100) }}%
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+            <h5 class="text-muted">No results found</h5>
+            <p class="text-muted">Your results will appear here once uploaded by your teachers</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Student
+            </h2>
+            <p class="text-muted mb-0">Update student information</p>
+        </div>
+        <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Students
+        </a>
+    </div>
+
+    <!-- Edit Student Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-vcard me-2"></i>Edit Student: {{ student.full_name }}
+                    </h5>
+                    <span class="badge bg-light text-primary">ID: {{ student.id }}</span>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('edit_student', id=student.id) }}" class="needs-validation" novalidate>
+                        <!-- Personal Information -->
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-person me-2"></i>Personal Information
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" 
+                                       value="{{ student.full_name }}" placeholder="Enter full name" required>
+                                <div class="invalid-feedback">Please enter the student's full name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="roll_number" class="form-label">Roll Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="roll_number" name="roll_number" 
+                                       value="{{ student.roll_number }}" placeholder="e.g., 2024001" required>
+                                <div class="invalid-feedback">Please enter a unique roll number.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control" id="date_of_birth" name="date_of_birth"
+                                       value="{{ student.date_of_birth.strftime('%Y-%m-%d') if student.date_of_birth else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       value="{{ student.phone or '' }}" placeholder="e.g., +1 234 567 8900">
+                            </div>
+                            <div class="col-12">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control" id="address" name="address" rows="2" 
+                                          placeholder="Enter home address">{{ student.address or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Academic Information -->
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-book me-2"></i>Academic Information
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="class_id" class="form-label">Class</label>
+                                <select class="form-select" id="class_id" name="class_id">
+                                    <option value="">Select Class</option>
+                                    {% for class in classes %}
+                                    <option value="{{ class.id }}" {% if student.class_id == class.id %}selected{% endif %}>
+                                        {{ class.class_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="section_id" class="form-label">Section</label>
+                                <select class="form-select" id="section_id" name="section_id">
+                                    <option value="">Select Section</option>
+                                    {% for section in sections %}
+                                    <option value="{{ section.id }}" {% if student.section_id == section.id %}selected{% endif %}>
+                                        {{ section.section_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Guardian Information -->
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-people-fill me-2"></i>Guardian Information
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="guardian_name" class="form-label">Guardian Name</label>
+                                <input type="text" class="form-control" id="guardian_name" name="guardian_name" 
+                                       value="{{ student.guardian_name or '' }}" placeholder="Enter guardian's name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="guardian_phone" class="form-label">Guardian Phone</label>
+                                <input type="tel" class="form-control" id="guardian_phone" name="guardian_phone" 
+                                       value="{{ student.guardian_phone or '' }}" placeholder="Enter guardian's phone">
+                            </div>
+                        </div>
+
+                        <!-- Account Information -->
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-shield-lock me-2"></i>Account Information
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       value="{{ student.username }}" placeholder="Choose a username" required>
+                                <div class="invalid-feedback">Please choose a username.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ student.email }}" placeholder="Enter email address" required>
+                                <div class="invalid-feedback">Please enter a valid email address.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">New Password</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="password" 
+                                           placeholder="Leave blank to keep current">
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">Leave blank to keep the current password.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="confirm_password" class="form-label">Confirm New Password</label>
+                                <input type="password" class="form-control" id="confirm_password" 
+                                       placeholder="Confirm new password">
+                                <div class="invalid-feedback">Passwords do not match.</div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>Update Student
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form Validation
+    (function() {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                // Check password match if password is provided
+                var password = document.getElementById('password').value;
+                var confirmPassword = document.getElementById('confirm_password').value;
+                if (password && password !== confirmPassword) {
+                    event.preventDefault();
+                    document.getElementById('confirm_password').setCustomValidity('Passwords do not match');
+                } else {
+                    document.getElementById('confirm_password').setCustomValidity('');
+                }
+                
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+
+    // Toggle Password Visibility
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const passwordInput = document.getElementById('password');
+        const icon = this.querySelector('i');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    });
+
+    // Load sections when class is selected
+    document.getElementById('class_id').addEventListener('change', function() {
+        const classId = this.value;
+        const sectionSelect = document.getElementById('section_id');
+        
+        if (classId) {
+            fetch('/api/get-sections/' + classId)
+                .then(response => response.json())
+                .then(data => {
+                    sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                    data.forEach(section => {
+                        sectionSelect.innerHTML += `<option value="${section.id}">${section.name}</option>`;
+                    });
+                });
+        } else {
+            sectionSelect.innerHTML = '<option value="">Select Section</option>';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Manage Subjects</h3>
+  </div>
+
+  <form method="POST" action="{{ url_for('add_subject') }}" class="row g-2 my-3">
+    <div class="col-md-5">
+      <input type="text" name="subject_name" class="form-control" placeholder="Subject Name" required>
+    </div>
+    <div class="col-md-4">
+      <input type="text" name="subject_code" class="form-control" placeholder="Code (e.g. MATH101)" required>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary w-100">Add Subject</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Code</th>
+          <th>Subject Name</th>
+          <th style="width: 120px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in subjects %}
+        <tr>
+          <td>{{ sub.subject_code }}</td>
+          <td>{{ sub.subject_name }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_subject', id=sub.id) }}" onsubmit="return confirm('Delete this subject?');">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="3" class="text-center text-muted">No subjects added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - School Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-speedometer2 me-2 text-success"></i>Teacher Dashboard
+            </h2>
+            <p class="text-muted mb-0">Welcome back, {{ teacher.full_name }}!</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-success fs-6">
+                <i class="bi bi-calendar me-1"></i>{{ now().strftime('%B %d, %Y') }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 opacity-75">My Classes</h6>
+                            <h2 class="mb-0">{{ assigned_classes|length }}</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-book"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('teacher_classes') }}" class="text-white text-decoration-none small">
+                        View all <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 opacity-75">Today's Classes</h6>
+                            <h2 class="mb-0">{{ assigned_classes|length }}</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                    </div>
+                    <span class="text-white text-decoration-none small opacity-75">
+                        Check your timetable
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-gradient-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1 opacity-75">Notices</h6>
+                            <h2 class="mb-0">{{ notices|length }}</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-megaphone"></i>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('student_notices') }}" class="text-white text-decoration-none small">
+                        View all <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning-fill me-2 text-warning"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('teacher_attendance') }}" class="btn btn-outline-primary w-100 py-3">
+                                <i class="bi bi-calendar-check fs-4 d-block mb-2"></i>
+                                Mark Attendance
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('teacher_marks') }}" class="btn btn-outline-success w-100 py-3">
+                                <i class="bi bi-graph-up fs-4 d-block mb-2"></i>
+                                Upload Marks
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('teacher_students') }}" class="btn btn-outline-info w-100 py-3">
+                                <i class="bi bi-people fs-4 d-block mb-2"></i>
+                                View Students
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('teacher_classes') }}" class="btn btn-outline-secondary w-100 py-3">
+                                <i class="bi bi-book fs-4 d-block mb-2"></i>
+                                My Classes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Notices -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-megaphone me-2 text-warning"></i>Recent Notices
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for notice in notices %}
+                    <div class="notice-item mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ notice.title }}</h6>
+                                <p class="text-muted small mb-1">{{ notice.message[:150] }}{% if notice.message|length > 150 %}...{% endif %}</p>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-{{ 'danger' if notice.category == 'urgent' else 'info' if notice.category == 'exam' else 'success' if notice.category == 'event' else 'secondary' }}">
+                                        {{ notice.category|title }}
+                                    </span>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>{{ notice.created_at.strftime('%b %d, %Y') }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                        No notices found
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh dashboard every 5 minutes
+    setInterval(function() {
+        location.reload();
+    }, 300000);
+</script>
+{% endblock %}
